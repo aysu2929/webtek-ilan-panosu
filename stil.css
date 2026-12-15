@@ -196,3 +196,37 @@ input[type="search"] {
     font-size: 0.95rem;
     font-family: inherit;
 }
+.kart {
+    display: flex;
+    flex-direction: column;
+}
+
+    .kart button {
+        margin-top: auto;
+        background-color: var(--yuzey);
+        color: var(--ana);
+        border: 1.5px solid var(--ana);
+    }
+
+        .kart button:hover {
+            background-color: var(--ana-acik);
+        }
+
+        .kart button.secili {
+            background-color: var(--ana);
+            color: #ffffff;
+        }
+
+#basvuracaklarim {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+#liste-durum {
+    color: var(--ikincil-metin);
+    font-weight: 500;
+}

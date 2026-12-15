@@ -1,12 +1,29 @@
-// app.js: ilanlar.json dosyasını okur ve ilanları kart olarak sayfaya basar.
-// Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch çalışmaz.
+// app.js: ilanlar.json dosyasını okur, süzgeçleri ve Başvuracaklarım listesini yönetir.
 
 const ADRES = "ilanlar.json";
+const DEPO_ANAHTARI = "bsm-basvuracaklarim";
 const $ = (secici) => document.querySelector(secici);
 
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
 
 let ilanlar = [];
+let secilenIdler = kayitlariOku();
+
+// Tarayıcı hafızasındaki (localStorage) kayıtlı ilan numaralarını okur.
+function kayitlariOku() {
+  try {
+    const ham = localStorage.getItem(DEPO_ANAHTARI);
+    const liste = ham ? JSON.parse(ham) : [];
+    return Array.isArray(liste) ? liste : [];
+  } catch {
+    return [];
+  }
+}
+
+// Seçilen ilan numaralarını metne çevirip localStorage içine kaydeder.
+function kayitlariYaz() {
+  localStorage.setItem(DEPO_ANAHTARI, JSON.stringify(secilenIdler));
+}
 
 // Dört durum tek yerden yönetilir: yukleniyor, bos, hata, veri.
 function durum(tur, mesaj) {
@@ -33,8 +50,38 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  li.append(baslik, firma, bilgi, aciklama);
+  const seciliMi = secilenIdler.includes(ilan.id);
+  const dugme = document.createElement("button");
+  dugme.type = "button";
+  dugme.textContent = seciliMi ? "Listeden Çıkar" : "Başvuracaklarıma Ekle";
+  if (seciliMi) dugme.classList.add("secili");
+  dugme.addEventListener("click", () => listeDegistir(ilan.id));
+
+  li.append(baslik, firma, bilgi, aciklama, dugme);
   return li;
+}
+
+// İlanı Başvuracaklarım listesine ekler veya çıkarır.
+function listeDegistir(id) {
+  if (secilenIdler.includes(id)) {
+    secilenIdler = secilenIdler.filter((mevcutId) => mevcutId !== id);
+  } else {
+    secilenIdler = [...secilenIdler, id];
+  }
+  kayitlariYaz();
+  suz();
+  basvuracaklarimiCiz();
+}
+
+// Seçilen ilanları #basvuracaklarim bölümüne çizer.
+function basvuracaklarimiCiz() {
+  const secilenIlanlar = ilanlar.filter((ilan) => secilenIdler.includes(ilan.id));
+  $("#basvuracaklarim").replaceChildren(...secilenIlanlar.map(kart));
+  if (secilenIlanlar.length === 0) {
+    $("#liste-durum").textContent = "Henüz listeye ilan eklemediniz.";
+  } else {
+    $("#liste-durum").textContent = `${secilenIlanlar.length} ilan seçildi`;
+  }
 }
 
 // Verilen listeyi #ilanlar içine çizer ve durumu günceller.
@@ -74,6 +121,7 @@ async function baslat() {
     ilanlar = await yanit.json();
 
     suz();
+    basvuracaklarimiCiz();
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
