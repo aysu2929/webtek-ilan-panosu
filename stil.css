@@ -175,3 +175,24 @@ footer {
     border-top: 1px solid var(--kenar);
     font-size: 0.9rem;
 }
+.filtreler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+    .filtreler div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 220px;
+    }
+
+input[type="search"] {
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--kenar);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}

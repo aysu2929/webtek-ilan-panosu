@@ -44,18 +44,36 @@ function ciz(liste) {
   else durum("veri", `${liste.length} ilan`);
 }
 
+// Alan seçimi ve arama kutusuna göre ilanları süzer.
+function suz() {
+  const secilenAlan = $("#alan").value;
+  const aranan = $("#arama").value.trim().toLocaleLowerCase("tr");
+
+  const suzulen = ilanlar.filter((ilan) => {
+    const alanUygun = secilenAlan === "" || ilan.alan === secilenAlan;
+    const metinUygun =
+      aranan === "" ||
+      ilan.pozisyon.toLocaleLowerCase("tr").includes(aranan) ||
+      ilan.firma.toLocaleLowerCase("tr").includes(aranan);
+    return alanUygun && metinUygun;
+  });
+
+  ciz(suzulen);
+}
+
+$("#alan").addEventListener("change", suz);
+$("#arama").addEventListener("input", suz);
+
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
     const yanit = await fetch(ADRES);
 
-    // TAMAMLAYIN 1: Yanıt başarılı değilse (örneğin 404) bir hata fırlatın.
-    // Hata mesajında yanıtın durum kodu yazsın.
     if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
 
-    ilanlar = await yanit.json(); // TAMAMLAYIN 2: Yanıtın gövdesini JSON olarak okuyun.
+    ilanlar = await yanit.json();
 
-    ciz(ilanlar);
+    suz();
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
