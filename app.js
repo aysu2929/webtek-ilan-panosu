@@ -1,7 +1,8 @@
-// app.js: ilanlar.json dosyasını okur, süzgeçleri ve Başvuracaklarım listesini yönetir.
+// app.js: ilanları süzgeçler ve Başvuracaklarım listesini yönetir.
+import { ilanlariGetir } from "./veri.js";
 
 const ADRES = "ilanlar.json";
-const DEPO_ANAHTARI = "bsm-basvuracaklarim";
+const DEPO_ANAHTARI = "basvuracaklarim";
 const $ = (secici) => document.querySelector(secici);
 
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
@@ -14,7 +15,7 @@ function kayitlariOku() {
   try {
     const ham = localStorage.getItem(DEPO_ANAHTARI);
     const liste = ham ? JSON.parse(ham) : [];
-    return Array.isArray(liste) ? liste : [];
+    return Array.isArray(liste) ? liste.map(Number).filter((n) => !Number.isNaN(n)) : [];
   } catch {
     return [];
   }
@@ -50,12 +51,14 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-  const seciliMi = secilenIdler.includes(ilan.id);
+  const seciliMi = secilenIdler.includes(Number(ilan.id));
   const dugme = document.createElement("button");
   dugme.type = "button";
-  dugme.textContent = seciliMi ? "Listeden Çıkar" : "Başvuracaklarıma Ekle";
+  dugme.className = "basvur";
+  dugme.dataset.id = ilan.id;
+  dugme.textContent = seciliMi ? "Listemden çıkar" : "Listeme ekle";
   if (seciliMi) dugme.classList.add("secili");
-  dugme.addEventListener("click", () => listeDegistir(ilan.id));
+  dugme.addEventListener("click", () => listeDegistir(Number(dugme.dataset.id)));
 
   li.append(baslik, firma, bilgi, aciklama, dugme);
   return li;
@@ -73,9 +76,10 @@ function listeDegistir(id) {
   basvuracaklarimiCiz();
 }
 
-// Seçilen ilanları #basvuracaklarim bölümüne çizer.
+// Seçilen ilanları #basvuracaklarim bölümüne ve sayaca çizer.
 function basvuracaklarimiCiz() {
-  const secilenIlanlar = ilanlar.filter((ilan) => secilenIdler.includes(ilan.id));
+  const secilenIlanlar = ilanlar.filter((ilan) => secilenIdler.includes(Number(ilan.id)));
+  $("#liste-sayisi").textContent = `Başvuracaklarım: ${secilenIlanlar.length}`;
   $("#basvuracaklarim").replaceChildren(...secilenIlanlar.map(kart));
   if (secilenIlanlar.length === 0) {
     $("#liste-durum").textContent = "Henüz listeye ilan eklemediniz.";
@@ -114,12 +118,7 @@ $("#arama").addEventListener("input", suz);
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
-    const yanit = await fetch(ADRES);
-
-    if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
-
-    ilanlar = await yanit.json();
-
+    ilanlar = await ilanlariGetir(ADRES);
     suz();
     basvuracaklarimiCiz();
   } catch (hata) {

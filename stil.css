@@ -230,3 +230,13 @@ input[type="search"] {
     color: var(--ikincil-metin);
     font-weight: 500;
 }
+#liste-sayisi {
+    font-size: 0.9rem;
+    font-weight: 600;
+    background-color: var(--ana-acik);
+    color: var(--ana-koyu);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
